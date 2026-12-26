@@ -9,39 +9,3 @@ allprojects {
         mavenCentral()
     }
 }
-
-// Temporary CI diagnostics: on failure, publish the error to the ci-logs
-// branch so it can be read without Actions log access. Remove once the
-// build is green.
-if (System.getenv('CI') == 'true') {
-    def executedTasks = []
-    gradle.taskGraph.whenReady { graph ->
-        graph.allTasks.each { task ->
-            task.doFirst { executedTasks << task.path }
-        }
-    }
-    gradle.buildFinished { result ->
-        if (result.failure != null) {
-            try {
-                def sw = new StringWriter()
-                result.failure.printStackTrace(new PrintWriter(sw))
-                def report = new File(rootDir, 'ci-failure.txt')
-                report.text = "Executed tasks:\n" + executedTasks.join('\n') +
-                        "\n\nFailure:\n" + sw.toString()
-                def run = { List<String> cmd ->
-                    def proc = new ProcessBuilder(cmd).directory(rootDir)
-                            .redirectErrorStream(true).start()
-                    proc.inputStream.text
-                    proc.waitFor()
-                }
-                run(['git', 'config', 'user.email', 'ci@muse-tank.local'])
-                run(['git', 'config', 'user.name', 'CI diagnostics'])
-                run(['git', 'checkout', '-B', 'ci-logs'])
-                run(['git', 'add', '-f', 'ci-failure.txt'])
-                run(['git', 'commit', '-m', 'CI failure report'])
-                run(['git', 'push', '-f', 'origin', 'ci-logs'])
-            } catch (Exception ignored) {
-            }
-        }
-    }
-}

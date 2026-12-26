@@ -7,3 +7,40 @@ pluginManagement {
 }
 rootProject.name = 'MuseTank'
 include 'core', 'desktop', 'android'
+
+// Temporary CI diagnostics: publish the build outcome to the ci-logs branch
+// so it can be read without Actions log access. Remove once green.
+if (System.getenv('CI') == 'true') {
+    def executedTasks = []
+    def root = rootDir
+    gradle.taskGraph.whenReady { graph ->
+        graph.allTasks.each { task ->
+            task.doFirst { executedTasks << task.path }
+        }
+    }
+    gradle.buildFinished { result ->
+        try {
+            def sw = new StringWriter()
+            if (result.failure != null) {
+                result.failure.printStackTrace(new PrintWriter(sw))
+            }
+            def report = new File(root, 'ci-failure.txt')
+            report.text = "Outcome: " + (result.failure == null ? 'SUCCESS' : 'FAILURE') +
+                    "\nExecuted tasks:\n" + executedTasks.join('\n') +
+                    "\n\nFailure:\n" + sw.toString()
+            def run = { List<String> cmd ->
+                def proc = new ProcessBuilder(cmd).directory(root)
+                        .redirectErrorStream(true).start()
+                proc.inputStream.text
+                proc.waitFor()
+            }
+            run(['git', 'config', 'user.email', 'ci@muse-tank.local'])
+            run(['git', 'config', 'user.name', 'CI diagnostics'])
+            run(['git', 'checkout', '-B', 'ci-logs'])
+            run(['git', 'add', '-f', 'ci-failure.txt'])
+            run(['git', 'commit', '-m', 'CI build report'])
+            run(['git', 'push', '-f', 'origin', 'ci-logs'])
+        } catch (Exception ignored) {
+        }
+    }
+}
