@@ -1,0 +1,19 @@
+.gradle/
+build/
+*/build/
+local.properties
+*.iml
+.idea/
+# Fetched at build time by tools/prepare_sources.sh
+assets/
+core/libs/
+android/libs/
+android/src/main/jniLibs/
+android/src/main/res/
+android/google-services.json
+android/proguard-rules.pro
+desktop/libs/
+desktop/src/
+core/src/main/AndroidManifest.xml
+gradlew
+gradlew.bat
