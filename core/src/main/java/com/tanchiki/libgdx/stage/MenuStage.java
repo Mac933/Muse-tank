@@ -34,7 +34,14 @@ public class MenuStage extends Stage {
         return menuStage;
     }
 
-    private Texture intro = new Texture("texture/ui/intro_logo.png");
+    private Texture intro = smoothTexture("texture/ui/intro_logo.png");
+
+    /** Texture with linear filtering so scaled UI art stays smooth. */
+    static Texture smoothTexture(String path) {
+        Texture texture = new Texture(path);
+        texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        return texture;
+    }
 
     private Table viewRoot;
 
@@ -71,7 +78,7 @@ public class MenuStage extends Stage {
         public Background() {
             setSize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
             setPosition(0, 0);
-            setBackground(new TextureRegionDrawable(new Texture("texture/ui/index.jpg")));
+            setBackground(new TextureRegionDrawable(smoothTexture("texture/ui/index.jpg")));
         }
     }
 
@@ -434,7 +441,7 @@ public class MenuStage extends Stage {
         public ViewTable lastView = this;
         public TextButton.TextButtonStyle buttonStyle = new TextButton.TextButtonStyle(
                 null,
-                new TextureRegionDrawable(new Texture("texture/ui/billet.png")),
+                new TextureRegionDrawable(smoothTexture("texture/ui/billet.png")),
                 null,
                 FontLoader.f30);
         public Label.LabelStyle labelStyle = new Label.LabelStyle(FontLoader.f30, Color.WHITE);

@@ -1,5 +1,6 @@
 package com.tanchiki.libgdx.util;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.assets.loaders.TextureLoader.TextureParameter;
 import com.badlogic.gdx.graphics.Texture;
@@ -70,7 +71,13 @@ public class TextureLoader {
     private TextureRegion[][] er;
     private TextureRegion[][] ep;
 
-    public TextureRegion d = new TextureRegion(new Texture("texture/ui/billet.png"));
+    public TextureRegion d = billet();
+
+    private static TextureRegion billet() {
+        Texture texture = new Texture("texture/ui/billet.png");
+        texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        return new TextureRegion(texture);
+    }
     public static AssetManager manager = new AssetManager();
 
     public TextureLoader() {
@@ -107,7 +114,7 @@ public class TextureLoader {
                 tank_siege, tank_kamikaze, walls, terrains, rings, bullets, builds, buildings,
                 track, tree, mines, health_red, health_yell, airplane, spike, cloud, art,
                 triggers, panel_health, overrlaps, turret, overlay_corner, explRed, explPlazma}) {
-            if (texture != null)
+            if (texture != null && !Gdx.graphics.isGL30Available())
                 texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         }
         split();
@@ -115,8 +122,17 @@ public class TextureLoader {
 
     public static void load() {
         TextureParameter parameter = new TextureParameter();
-        parameter.genMipMaps = false; // sprite sheets are not power-of-two
-        parameter.minFilter = Texture.TextureFilter.Linear;
+        // The upscaled sheets are drawn much smaller than their texture size
+        // on a phone screen. Without mipmaps that downscaling aliases badly
+        // ("лесенка" / shimmering) and the upscale is invisible. Sprite
+        // sheets are not power-of-two, so mipmaps need GLES3 (enabled in
+        // MainActivity); on a GLES2 fallback keep plain Linear, which is
+        // the only legal option there.
+        boolean mipmaps = Gdx.graphics.isGL30Available();
+        parameter.genMipMaps = mipmaps;
+        parameter.minFilter = mipmaps
+                ? Texture.TextureFilter.MipMapLinearLinear
+                : Texture.TextureFilter.Linear;
         parameter.magFilter = Texture.TextureFilter.Linear;
         manager.load("texture/ui/icons.png", Texture.class, parameter);
         manager.load("texture/terrain/tracks.png", Texture.class, parameter);

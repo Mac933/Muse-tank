@@ -34,6 +34,7 @@ public class TSButton extends Table {
         GameStage = GameStage.getInstance();
 
         Texture texture = new Texture("texture/ui/knob.png");
+        texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         Sprite sp1 = new Sprite(texture);
         Sprite sp2 = new Sprite(texture);
         sp2.setAlpha(0.5f);
@@ -44,6 +45,7 @@ public class TSButton extends Table {
         style = new TextButtonStyle(t, t1, t, FontLoader.f16);
 
         Texture t = new Texture("texture/ui/icons_ts.png");
+        t.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         reg = TextureRegion.split(t, t.getWidth() / 12, t.getHeight())[0];
         fix = new TextButton("", new TextButtonStyle(new TextureRegionDrawable(reg[9]), new TextureRegionDrawable(reg[10]), null, FontLoader.f16));
         fix.setSize(size, size);

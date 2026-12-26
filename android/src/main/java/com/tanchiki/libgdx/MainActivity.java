@@ -24,6 +24,11 @@ public class MainActivity extends AndroidApplication {
         config.useImmersiveMode = true;
         // MSAA for smoother edges on modern high-resolution screens.
         config.numSamples = 4;
+        // GLES3 allows mipmaps on non-power-of-two sprite sheets; without
+        // them the upscaled textures alias when drawn small and the
+        // graphics look no better than the original. LibGDX falls back to
+        // GLES2 on devices without GLES3 support.
+        config.useGL30 = true;
 
         View game = initializeForView(new GameScreen(), config);
         final RelativeLayout main = new RelativeLayout(this);

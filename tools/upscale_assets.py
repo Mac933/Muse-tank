@@ -26,21 +26,25 @@ def main():
     changed = 0
     for dirpath, _dirnames, filenames in os.walk(ROOT):
         for name in sorted(filenames):
-            if not name.lower().endswith(".png"):
+            if not name.lower().endswith((".png", ".jpg", ".jpeg")):
                 continue
             path = os.path.join(dirpath, name)
             with Image.open(path) as image:
                 factor = scale_for(image.width, image.height)
                 if factor == 1:
                     continue
-                image = image.convert("RGBA")
+                is_jpeg = name.lower().endswith((".jpg", ".jpeg"))
+                image = image.convert("RGB" if is_jpeg else "RGBA")
                 image = image.resize(
                     (image.width * factor, image.height * factor), Image.LANCZOS
                 )
-                image = image.filter(ImageFilter.UnsharpMask(radius=2, percent=60, threshold=2))
-                image = ImageEnhance.Color(image).enhance(1.08)
-                image = ImageEnhance.Contrast(image).enhance(1.04)
-                image.save(path, optimize=True)
+                image = image.filter(ImageFilter.UnsharpMask(radius=2, percent=85, threshold=2))
+                image = ImageEnhance.Color(image).enhance(1.12)
+                image = ImageEnhance.Contrast(image).enhance(1.06)
+                if is_jpeg:
+                    image.save(path, quality=92)
+                else:
+                    image.save(path, optimize=True)
                 changed += 1
                 print(f"upscaled x{factor}: {os.path.relpath(path, ROOT)}")
     print(f"done, {changed} textures upscaled")
