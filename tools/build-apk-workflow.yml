@@ -1,0 +1,55 @@
+# ВАЖНО: это копия файла автосборки. GitHub не разрешает приложению Muse
+# создавать файлы в .github/workflows/, поэтому этот файл нужно один раз
+# вручную переместить в .github/workflows/build-apk.yml через сайт GitHub
+# (открыть файл -> карандаш -> в поле имени написать путь
+# .github/workflows/build-apk.yml -> Commit). После этого сборка APK
+# будет запускаться сама при каждом обновлении ветки main.
+
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out this repository
+        uses: actions/checkout@v4
+
+      - name: Fetch original game sources and apply our changes
+        run: bash tools/prepare_sources.sh
+
+      - name: Upscale textures for modern screens
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 tools/upscale_assets.py
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 34
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build debug APK
+        run: gradle :android:assembleDebug --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: muse-tank-apk
+          path: android/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
