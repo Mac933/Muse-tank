@@ -7,28 +7,3 @@ pluginManagement {
 }
 rootProject.name = 'MuseTank'
 include 'core', 'desktop', 'android'
-
-// Temporary CI diagnostics via workflow annotations. Remove once green.
-if (System.getenv('CI') == 'true') {
-    def executedTasks = []
-    gradle.taskGraph.whenReady { graph ->
-        graph.allTasks.each { task ->
-            task.doFirst { executedTasks << task.path }
-        }
-    }
-    gradle.buildFinished { result ->
-        if (result.failure == null) {
-            println "::notice::STAGE gradle SUCCESS tasks=" + executedTasks.size()
-        } else {
-            def msgs = []
-            def cause = result.failure
-            while (cause != null && msgs.size() < 6) {
-                msgs << (cause.class.simpleName + ': ' + String.valueOf(cause.message).replaceAll(/\s+/, ' '))
-                cause = cause.cause
-            }
-            println "::error::GRADLE FAILURE tasks=" + executedTasks.size() +
-                    " last=" + executedTasks.takeRight(3).join(',') +
-                    " :: " + msgs.join(' <- ')
-        }
-    }
-}

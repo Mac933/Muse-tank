@@ -59,9 +59,8 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 exec "$SCRIPT_DIR/../../latest/bin/sdkmanager" "${args[@]}"
 WRAPPER
       chmod +x "$SDK_ROOT/cmdline-tools/16.0/bin/sdkmanager"
-      echo "::notice::STAGE sdkmanager wrapper installed in $SDK_ROOT"
+      echo "sdkmanager wrapper installed in $SDK_ROOT"
     fi
   ) || true
 fi
 
-echo "::notice::STAGE prepare_sources done"
