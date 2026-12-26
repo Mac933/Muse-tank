@@ -17,8 +17,8 @@ android {
         applicationId 'com.tanchiki.libgdx'
         minSdk 21
         targetSdk 34
-        versionCode 3
-        versionName '1.6'
+        versionCode 7
+        versionName '1.10'
     }
 
     buildTypes {

@@ -20,6 +20,18 @@ public class Settings {
 
     public static float bulletSpeed = 1f;
 
+    // Player tank skin, chosen in the graphics settings.
+    public static final int SKIN_CLASSIC = 0;
+    public static final int SKIN_HD = 1;        // Silver Guardian
+    public static final int SKIN_NIGHT = 2;     // Night Predator
+    public static final int SKIN_DESERT = 3;    // Desert Scorpion
+    public static int tankSkin = SKIN_HD;
+
+    // Whole-game graphics set: true = HD (texture_hd/), false = classic
+    // original sheets (texture/). Chosen in settings, applied on restart
+    // because textures are loaded once at startup.
+    public static boolean hdGraphics = true;
+
     public static boolean edit_map_mode = false;
 
     public static boolean fixed_move_camera = true;

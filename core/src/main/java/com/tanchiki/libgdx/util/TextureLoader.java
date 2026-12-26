@@ -22,6 +22,9 @@ public class TextureLoader {
     private Texture tank_heavy;
     private Texture tank_siege;
     private Texture tank_kamikaze;
+    private Texture tank_user_hd;
+    private Texture tank_user_hd_night;
+    private Texture tank_user_hd_desert;
     private Texture walls;
     private Texture terrains;
     private Texture rings;
@@ -50,6 +53,9 @@ public class TextureLoader {
     private TextureRegion[][] t;
     private TextureRegion[][] ts;
     private TextureRegion[][] tk;
+    private TextureRegion[][] tuhd;
+    private TextureRegion[][] tuhdNight;
+    private TextureRegion[][] tuhdDesert;
     private TextureRegion[][] r;
     private TextureRegion[][] b;
     private TextureRegion[][] e;
@@ -73,45 +79,53 @@ public class TextureLoader {
 
     public TextureRegion d = billet();
 
+    /** Asset path for a texture, following the Classic / HD setting. */
+    public static String path(String rel) {
+        return (Settings.hdGraphics ? "texture_hd/" : "texture/") + rel;
+    }
+
     private static TextureRegion billet() {
-        Texture texture = new Texture("texture/ui/billet.png");
+        Texture texture = new Texture(path("ui/billet.png"));
         texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         return new TextureRegion(texture);
     }
     public static AssetManager manager = new AssetManager();
 
     public TextureLoader() {
-        icons = manager.get("texture/ui/icons.png");
-        track = manager.get("texture/terrain/tracks.png");
-        buildings = manager.get("texture/builds/buildings.png");
-        expl = manager.get("texture/explosion/expl_big.png");
-        builds = manager.get("texture/builds/big_builds.png");
-        tank_heavy = manager.get("texture/tanks/tank_heavy.png");
-        tank_light = manager.get("texture/tanks/tank_light.png");
-        tank_siege = manager.get("texture/tanks/tank_siege.png");
-        tank_kamikaze = manager.get("texture/tanks/tank_kamikaze.png");
-        rings = manager.get("texture/ui/rings.png");
-        walls = manager.get("texture/terrain/walls.png");
-        bullets = manager.get("texture/bullet/bullets.png");
-        terrains = manager.get("texture/terrain/ground.png");
-        health_red = manager.get("texture/ui/health_red.png");
-        health_yell = manager.get("texture/ui/health_yell.png");
-        tree = manager.get("texture/ui/palms.png");
-        bonus = manager.get("texture/ui/powerups.png");
-        mines = manager.get("texture/terrain/mines.png");
-        airplane = manager.get("texture/builds/aircrafts.png");
-        spike = manager.get("texture/terrain/spikes.png");
-        cloud = manager.get("texture/terrain/clouds.png");
-        triggers = manager.get("texture/terrain/triggers.png");
-        panel_health = manager.get("texture/ui/panel_health.png");
-        overrlaps = manager.get("texture/ui/overlays.png");
-        turret = manager.get("texture/tanks/turret.png");
-        overlay_corner = manager.get("texture/ui/overlay_corn.png");
-        explRed = manager.get("texture/explosion/expl_big_red.png");
-        explPlazma = manager.get("texture/explosion/expl_big_plasma.png");
+        icons = manager.get(path("ui/icons.png"));
+        track = manager.get(path("terrain/tracks.png"));
+        buildings = manager.get(path("builds/buildings.png"));
+        expl = manager.get(path("explosion/expl_big.png"));
+        builds = manager.get(path("builds/big_builds.png"));
+        tank_heavy = manager.get(path("tanks/tank_heavy.png"));
+        tank_light = manager.get(path("tanks/tank_light.png"));
+        tank_siege = manager.get(path("tanks/tank_siege.png"));
+        tank_kamikaze = manager.get(path("tanks/tank_kamikaze.png"));
+        tank_user_hd = manager.get("texture/tanks/tank_user_hd.png");
+        tank_user_hd_night = manager.get("texture/tanks/tank_user_hd_night.png");
+        tank_user_hd_desert = manager.get("texture/tanks/tank_user_hd_desert.png");
+        rings = manager.get(path("ui/rings.png"));
+        walls = manager.get(path("terrain/walls.png"));
+        bullets = manager.get(path("bullet/bullets.png"));
+        terrains = manager.get(path("terrain/ground.png"));
+        health_red = manager.get(path("ui/health_red.png"));
+        health_yell = manager.get(path("ui/health_yell.png"));
+        tree = manager.get(path("ui/palms.png"));
+        bonus = manager.get(path("ui/powerups.png"));
+        mines = manager.get(path("terrain/mines.png"));
+        airplane = manager.get(path("builds/aircrafts.png"));
+        spike = manager.get(path("terrain/spikes.png"));
+        cloud = manager.get(path("terrain/clouds.png"));
+        triggers = manager.get(path("terrain/triggers.png"));
+        panel_health = manager.get(path("ui/panel_health.png"));
+        overrlaps = manager.get(path("ui/overlays.png"));
+        turret = manager.get(path("tanks/turret.png"));
+        overlay_corner = manager.get(path("ui/overlay_corn.png"));
+        explRed = manager.get(path("explosion/expl_big_red.png"));
+        explPlazma = manager.get(path("explosion/expl_big_plasma.png"));
         // Smooth scaling on high-resolution phone screens.
         for (Texture texture : new Texture[]{bonus, icons, expl, tank_light, tank_heavy,
-                tank_siege, tank_kamikaze, walls, terrains, rings, bullets, builds, buildings,
+                tank_siege, tank_kamikaze, tank_user_hd, tank_user_hd_night, tank_user_hd_desert, walls, terrains, rings, bullets, builds, buildings,
                 track, tree, mines, health_red, health_yell, airplane, spike, cloud, art,
                 triggers, panel_health, overrlaps, turret, overlay_corner, explRed, explPlazma}) {
             if (texture != null && !Gdx.graphics.isGL30Available())
@@ -121,6 +135,9 @@ public class TextureLoader {
     }
 
     public static void load() {
+        // Settings (incl. Classic / HD) must be known before queueing
+        // textures; GameStage loads them again later, harmlessly.
+        SavePreferences.getInstance().loadSettings();
         TextureParameter parameter = new TextureParameter();
         // The upscaled sheets are drawn much smaller than their texture size
         // on a phone screen. Without mipmaps that downscaling aliases badly
@@ -134,34 +151,37 @@ public class TextureLoader {
                 ? Texture.TextureFilter.MipMapLinearLinear
                 : Texture.TextureFilter.Linear;
         parameter.magFilter = Texture.TextureFilter.Linear;
-        manager.load("texture/ui/icons.png", Texture.class, parameter);
-        manager.load("texture/terrain/tracks.png", Texture.class, parameter);
-        manager.load("texture/builds/buildings.png", Texture.class, parameter);
-        manager.load("texture/explosion/expl_big.png", Texture.class, parameter);
-        manager.load("texture/builds/big_builds.png", Texture.class, parameter);
-        manager.load("texture/tanks/tank_heavy.png", Texture.class, parameter);
-        manager.load("texture/tanks/tank_light.png", Texture.class, parameter);
-        manager.load("texture/tanks/tank_siege.png", Texture.class, parameter);
-        manager.load("texture/tanks/tank_kamikaze.png", Texture.class, parameter);
-        manager.load("texture/ui/rings.png", Texture.class, parameter);
-        manager.load("texture/terrain/walls.png", Texture.class, parameter);
-        manager.load("texture/bullet/bullets.png", Texture.class, parameter);
-        manager.load("texture/terrain/ground.png", Texture.class, parameter);
-        manager.load("texture/ui/health_red.png", Texture.class, parameter);
-        manager.load("texture/ui/health_yell.png", Texture.class, parameter);
-        manager.load("texture/ui/palms.png", Texture.class, parameter);
-        manager.load("texture/ui/powerups.png", Texture.class, parameter);
-        manager.load("texture/terrain/mines.png", Texture.class, parameter);
-        manager.load("texture/builds/aircrafts.png", Texture.class, parameter);
-        manager.load("texture/terrain/spikes.png", Texture.class, parameter);
-        manager.load("texture/terrain/clouds.png", Texture.class, parameter);
-        manager.load("texture/terrain/triggers.png", Texture.class, parameter);
-        manager.load("texture/ui/panel_health.png", Texture.class, parameter);
-        manager.load("texture/ui/overlays.png", Texture.class, parameter);
-        manager.load("texture/tanks/turret.png", Texture.class, parameter);
-        manager.load("texture/ui/overlay_corn.png", Texture.class, parameter);
-        manager.load("texture/explosion/expl_big_red.png", Texture.class, parameter);
-        manager.load("texture/explosion/expl_big_plasma.png", Texture.class, parameter);
+        manager.load(path("ui/icons.png"), Texture.class, parameter);
+        manager.load(path("terrain/tracks.png"), Texture.class, parameter);
+        manager.load(path("builds/buildings.png"), Texture.class, parameter);
+        manager.load(path("explosion/expl_big.png"), Texture.class, parameter);
+        manager.load(path("builds/big_builds.png"), Texture.class, parameter);
+        manager.load(path("tanks/tank_heavy.png"), Texture.class, parameter);
+        manager.load(path("tanks/tank_light.png"), Texture.class, parameter);
+        manager.load(path("tanks/tank_siege.png"), Texture.class, parameter);
+        manager.load(path("tanks/tank_kamikaze.png"), Texture.class, parameter);
+        manager.load("texture/tanks/tank_user_hd.png", Texture.class, parameter);
+        manager.load("texture/tanks/tank_user_hd_night.png", Texture.class, parameter);
+        manager.load("texture/tanks/tank_user_hd_desert.png", Texture.class, parameter);
+        manager.load(path("ui/rings.png"), Texture.class, parameter);
+        manager.load(path("terrain/walls.png"), Texture.class, parameter);
+        manager.load(path("bullet/bullets.png"), Texture.class, parameter);
+        manager.load(path("terrain/ground.png"), Texture.class, parameter);
+        manager.load(path("ui/health_red.png"), Texture.class, parameter);
+        manager.load(path("ui/health_yell.png"), Texture.class, parameter);
+        manager.load(path("ui/palms.png"), Texture.class, parameter);
+        manager.load(path("ui/powerups.png"), Texture.class, parameter);
+        manager.load(path("terrain/mines.png"), Texture.class, parameter);
+        manager.load(path("builds/aircrafts.png"), Texture.class, parameter);
+        manager.load(path("terrain/spikes.png"), Texture.class, parameter);
+        manager.load(path("terrain/clouds.png"), Texture.class, parameter);
+        manager.load(path("terrain/triggers.png"), Texture.class, parameter);
+        manager.load(path("ui/panel_health.png"), Texture.class, parameter);
+        manager.load(path("ui/overlays.png"), Texture.class, parameter);
+        manager.load(path("tanks/turret.png"), Texture.class, parameter);
+        manager.load(path("ui/overlay_corn.png"), Texture.class, parameter);
+        manager.load(path("explosion/expl_big_red.png"), Texture.class, parameter);
+        manager.load(path("explosion/expl_big_plasma.png"), Texture.class, parameter);
     }
 
     private void split() {
@@ -170,6 +190,9 @@ public class TextureLoader {
         ts = TextureRegion.split(tank_siege, tank_siege.getWidth() / 16, tank_siege.getHeight() / 1);
         th = TextureRegion.split(tank_heavy, tank_light.getWidth() / 16, tank_light.getHeight() / 1);
         tk = TextureRegion.split(tank_kamikaze, tank_kamikaze.getWidth() / 16, tank_kamikaze.getHeight() / 1);
+        tuhd = TextureRegion.split(tank_user_hd, tank_user_hd.getWidth() / 16, tank_user_hd.getHeight() / 1);
+        tuhdNight = TextureRegion.split(tank_user_hd_night, tank_user_hd_night.getWidth() / 16, tank_user_hd_night.getHeight() / 1);
+        tuhdDesert = TextureRegion.split(tank_user_hd_desert, tank_user_hd_desert.getWidth() / 16, tank_user_hd_desert.getHeight() / 1);
         w = TextureRegion.split(walls, walls.getHeight(), walls.getHeight() / 1);
         t = TextureRegion.split(terrains, terrains.getHeight(), terrains.getHeight() / 1);
         r = TextureRegion.split(rings, rings.getWidth() / 5, rings.getHeight() / 1);
@@ -293,6 +316,23 @@ public class TextureLoader {
 
     public TextureRegion[][] getTankKamikaze() {
         return tk;
+    }
+
+    /** HD skin of the player tank (16 direction frames). */
+    public TextureRegion[][] getTankUserHd() {
+        return tuhd;
+    }
+
+    /** HD skin frames by Settings.SKIN_* id (classic falls back to silver). */
+    public TextureRegion[][] getTankUserSkin(int skin) {
+        switch (skin) {
+            case Settings.SKIN_NIGHT:
+                return tuhdNight;
+            case Settings.SKIN_DESERT:
+                return tuhdDesert;
+            default:
+                return tuhd;
+        }
     }
 
     public TextureRegion[][] getWalls() {

@@ -1,53 +1,25 @@
 #!/usr/bin/env python3
-"""Upscale the original low-resolution sprite sheets for modern phone screens.
+"""Generate HD art at build time; classic sheets stay untouched.
 
-Tiles in the original game are ~20 px. We upscale sheets by an integer factor
-(so sprite-sheet splitting by ratio keeps working) with Lanczos resampling
-plus a light sharpen/contrast pass. Sheets that would exceed the maximum
-texture size of typical phones are left alone.
+- HD player-tank skins -> assets/texture/tanks/tank_user_hd*.png
+  (tools/make_hd_tank.py)
+- Full HD graphics set -> assets/texture_hd/ mirroring texture/
+  (tools/make_hd_graphics.py)
+
+The in-game "Classic / HD" setting picks the folder at load time, so the
+original low-resolution sheets must remain as they are.
 """
 import os
 import sys
 
-from PIL import Image, ImageEnhance, ImageFilter
-
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "texture")
-MAX_DIMENSION = 4096
-
-
-def scale_for(width, height):
-    for factor in (4, 3, 2):
-        if width * factor <= MAX_DIMENSION and height * factor <= MAX_DIMENSION:
-            return factor
-    return 1
-
 
 def main():
-    changed = 0
-    for dirpath, _dirnames, filenames in os.walk(ROOT):
-        for name in sorted(filenames):
-            if not name.lower().endswith((".png", ".jpg", ".jpeg")):
-                continue
-            path = os.path.join(dirpath, name)
-            with Image.open(path) as image:
-                factor = scale_for(image.width, image.height)
-                if factor == 1:
-                    continue
-                is_jpeg = name.lower().endswith((".jpg", ".jpeg"))
-                image = image.convert("RGB" if is_jpeg else "RGBA")
-                image = image.resize(
-                    (image.width * factor, image.height * factor), Image.LANCZOS
-                )
-                image = image.filter(ImageFilter.UnsharpMask(radius=2, percent=85, threshold=2))
-                image = ImageEnhance.Color(image).enhance(1.12)
-                image = ImageEnhance.Contrast(image).enhance(1.06)
-                if is_jpeg:
-                    image.save(path, quality=92)
-                else:
-                    image.save(path, optimize=True)
-                changed += 1
-                print(f"upscaled x{factor}: {os.path.relpath(path, ROOT)}")
-    print(f"done, {changed} textures upscaled")
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import make_hd_graphics
+    import make_hd_tank
+    make_hd_tank.main()
+    make_hd_graphics.main()
+    print("done, HD art generated, classic textures untouched")
 
 
 if __name__ == "__main__":

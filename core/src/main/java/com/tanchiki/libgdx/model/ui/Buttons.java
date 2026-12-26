@@ -2,6 +2,7 @@ package com.tanchiki.libgdx.model.ui;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
+import com.tanchiki.libgdx.util.TextureLoader;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.scenes.scene2d.Actor;
@@ -53,8 +54,8 @@ public class Buttons extends Actor {
     private final Map<Integer, TankUser.Vec> pointerDir = new HashMap<>();
 
     public Buttons() {
-        Texture texture = new Texture("texture/ui/black/play.png");
-        Texture textureH = new Texture("texture/ui/black/play_h.png");
+        Texture texture = new Texture(TextureLoader.path("ui/black/play.png"));
+        Texture textureH = new Texture(TextureLoader.path("ui/black/play_h.png"));
         texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         textureH.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
 

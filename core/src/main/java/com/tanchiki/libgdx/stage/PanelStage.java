@@ -4,6 +4,7 @@ import com.badlogic.gdx.Application;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Texture;
+import com.tanchiki.libgdx.util.TextureLoader;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -169,8 +170,8 @@ public class PanelStage extends Stage {
     private static class PauseButton extends TextButton {
         PauseButton() {
             super("", new TextButton.TextButtonStyle(null, null, null, new BitmapFont()));
-            Texture pause = new Texture("texture/ui/black/pause.png");
-            Texture pauseH = new Texture("texture/ui/black/pause_h.png");
+            Texture pause = new Texture(TextureLoader.path("ui/black/pause.png"));
+            Texture pauseH = new Texture(TextureLoader.path("ui/black/pause_h.png"));
             pause.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
             pauseH.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
             getStyle().up = new TextureRegionDrawable(pause);

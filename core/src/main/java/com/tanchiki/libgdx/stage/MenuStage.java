@@ -34,7 +34,7 @@ public class MenuStage extends Stage {
         return menuStage;
     }
 
-    private Texture intro = smoothTexture("texture/ui/intro_logo.png");
+    private Texture intro = smoothTexture(TextureLoader.path("ui/intro_logo.png"));
 
     /** Texture with linear filtering so scaled UI art stays smooth. */
     static Texture smoothTexture(String path) {
@@ -78,7 +78,7 @@ public class MenuStage extends Stage {
         public Background() {
             setSize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
             setPosition(0, 0);
-            setBackground(new TextureRegionDrawable(smoothTexture("texture/ui/index.jpg")));
+            setBackground(new TextureRegionDrawable(smoothTexture(TextureLoader.path("ui/index.jpg"))));
         }
     }
 
@@ -205,6 +205,9 @@ public class MenuStage extends Stage {
             speedSlider("Скорость поворота", 1);
             speedSlider("Скорость пули", 2);
 
+            graphicsModeSelector();
+            tankSkinSelector();
+
             addSeparator();
             init(names);
         }
@@ -257,6 +260,92 @@ public class MenuStage extends Stage {
                 }
             });
             add(slider).pad(2).center().width(Gdx.graphics.getWidth() / 3f).row();
+        }
+
+        // Graphics: whole-game Classic / HD switch. Textures load once
+        // at startup, so the choice applies after restarting the game.
+        private void graphicsModeSelector() {
+            label("Графика: вся игра");
+            final Label[] options = new Label[2];
+            final String[] names = {"Классическая", "HD"};
+            final Runnable refresh = new Runnable() {
+                @Override
+                public void run() {
+                    for (int i = 0; i < 2; i++) {
+                        boolean selected = Settings.hdGraphics == (i == 1);
+                        options[i].setText((selected ? "\u2713 " : "") + names[i]);
+                        options[i].setColor(selected ? Color.GREEN : Color.WHITE);
+                    }
+                }
+            };
+            Table row = new Table();
+            for (int i = 0; i < 2; i++) {
+                final boolean hd = i == 1;
+                options[i] = new Label(names[i], labelStyle);
+                options[i].setAlignment(Align.center);
+                options[i].addListener(new ClickListener() {
+                    @Override
+                    public void clicked(InputEvent e, float x, float y) {
+                        Settings.hdGraphics = hd;
+                        refresh.run();
+                        SavePreferences.getInstance().saveSettings();
+                    }
+                });
+                row.add(options[i]).pad(10);
+            }
+            refresh.run();
+            add(row).pad(2).center().row();
+            label("Применится после перезапуска игры");
+        }
+
+        // Graphics: player tank skin. Tap a preview to choose; the
+        // choice is saved and applies in game right away.
+        private void tankSkinSelector() {
+            label("Графика: скин танка");
+            final int[] skins = {Settings.SKIN_HD, Settings.SKIN_NIGHT,
+                    Settings.SKIN_DESERT, Settings.SKIN_CLASSIC};
+            final String[] skinNames = {"Серебряный\nстраж", "Ночной\nхищник",
+                    "Пустынный\nскорпион", "Классика"};
+            final Image[] previews = new Image[skins.length];
+            final Label[] captions = new Label[skins.length];
+            final Runnable refresh = new Runnable() {
+                @Override
+                public void run() {
+                    for (int i = 0; i < skins.length; i++) {
+                        boolean selected = Settings.tankSkin == skins[i];
+                        captions[i].setText((selected ? "\u2713 " : "") + skinNames[i]);
+                        captions[i].setColor(selected ? Color.GREEN : Color.WHITE);
+                        previews[i].setColor(selected
+                                ? Color.WHITE : new Color(0.65f, 0.65f, 0.65f, 1f));
+                    }
+                }
+            };
+            Table row = new Table();
+            float size = Math.min(Gdx.graphics.getWidth(), Gdx.graphics.getHeight()) * 0.14f;
+            for (int i = 0; i < skins.length; i++) {
+                final int skin = skins[i];
+                previews[i] = new Image(new TextureRegionDrawable(skin == Settings.SKIN_CLASSIC
+                        ? TextureLoader.getInstance().getTankLight()[0][8]
+                        : TextureLoader.getInstance().getTankUserSkin(skin)[0][8]));
+                captions[i] = new Label(skinNames[i], labelStyle);
+                captions[i].setAlignment(Align.center);
+                ClickListener choose = new ClickListener() {
+                    @Override
+                    public void clicked(InputEvent e, float x, float y) {
+                        Settings.tankSkin = skin;
+                        refresh.run();
+                        SavePreferences.getInstance().saveSettings();
+                    }
+                };
+                previews[i].addListener(choose);
+                captions[i].addListener(choose);
+                Table cell = new Table();
+                cell.add(previews[i]).size(size, size).row();
+                cell.add(captions[i]).center();
+                row.add(cell).pad(6);
+            }
+            refresh.run();
+            add(row).pad(2).center().row();
         }
     }
 
@@ -441,7 +530,7 @@ public class MenuStage extends Stage {
         public ViewTable lastView = this;
         public TextButton.TextButtonStyle buttonStyle = new TextButton.TextButtonStyle(
                 null,
-                new TextureRegionDrawable(smoothTexture("texture/ui/billet.png")),
+                new TextureRegionDrawable(smoothTexture(TextureLoader.path("ui/billet.png"))),
                 null,
                 FontLoader.f30);
         public Label.LabelStyle labelStyle = new Label.LabelStyle(FontLoader.f30, Color.WHITE);

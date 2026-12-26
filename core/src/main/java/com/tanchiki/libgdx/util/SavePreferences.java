@@ -130,6 +130,8 @@ public class SavePreferences {
             out.write(ByteBuffer.allocate(10).putFloat(Settings.tankSpeed).array());
             out.write(ByteBuffer.allocate(10).putFloat(Settings.turnSpeed).array());
             out.write(ByteBuffer.allocate(10).putFloat(Settings.bulletSpeed).array());
+            out.write(ByteBuffer.allocate(10).putInt(Settings.tankSkin).array());
+            out.write(ByteBuffer.allocate(10).putInt(Settings.hdGraphics ? 1 : 0).array());
             out.close();
         } catch (Exception e) {
             e.printStackTrace();
@@ -158,6 +160,15 @@ public class SavePreferences {
                 Settings.turnSpeed = clampSpeed(ByteBuffer.wrap(bytes).getFloat());
             if (in.read(bytes) == bytes.length)
                 Settings.bulletSpeed = clampSpeed(ByteBuffer.wrap(bytes).getFloat());
+            // Tank skin was added later; older settings files end here.
+            if (in.read(bytes) == bytes.length) {
+                int skin = ByteBuffer.wrap(bytes).getInt();
+                Settings.tankSkin = skin >= Settings.SKIN_CLASSIC
+                        && skin <= Settings.SKIN_DESERT ? skin : Settings.SKIN_HD;
+            }
+            // HD graphics switch was added later; older files end here.
+            if (in.read(bytes) == bytes.length)
+                Settings.hdGraphics = ByteBuffer.wrap(bytes).getInt() != 0;
             in.close();
         } catch (Exception e) {
             e.printStackTrace();
