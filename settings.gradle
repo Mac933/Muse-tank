@@ -1,0 +1,2 @@
+rootProject.name = 'MuseTank'
+include 'core', 'desktop', 'android'
