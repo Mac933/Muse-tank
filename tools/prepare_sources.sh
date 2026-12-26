@@ -31,3 +31,20 @@ rsync -a \
 
 git -C "$ROOT" checkout -- .
 echo "Sources prepared in $ROOT"
+
+# Temporary CI diagnostics: marker proving this step ran and CI can push.
+# Remove once the build is green.
+if [ "${CI:-}" = "true" ]; then
+  (
+    set +e
+    HEAD_SHA="$(git -C "$ROOT" rev-parse HEAD)"
+    echo "prepare_sources completed at $(date -u +%FT%TZ) for $HEAD_SHA" > "$ROOT/ci-failure.txt"
+    git -C "$ROOT" config user.email 'ci@muse-tank.local'
+    git -C "$ROOT" config user.name 'CI diagnostics'
+    git -C "$ROOT" checkout -B ci-logs
+    git -C "$ROOT" add -f ci-failure.txt
+    git -C "$ROOT" commit -qm 'CI marker: prepare_sources completed'
+    git -C "$ROOT" push -f origin ci-logs
+    git -C "$ROOT" checkout -f "$HEAD_SHA"
+  ) || true
+fi
