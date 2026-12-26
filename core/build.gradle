@@ -1,0 +1,14 @@
+plugins {
+    id 'java-library'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+compileJava.options.encoding = 'UTF-8'
+
+dependencies {
+    // Bundled LibGDX 1.9.10 + VisUI jars from the original project.
+    implementation fileTree(dir: 'libs', include: '*.jar')
+}
