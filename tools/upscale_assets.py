@@ -44,6 +44,7 @@ def main():
                 changed += 1
                 print(f"upscaled x{factor}: {os.path.relpath(path, ROOT)}")
     print(f"done, {changed} textures upscaled")
+    print("::notice::STAGE upscale done")
 
 
 if __name__ == "__main__":
