@@ -10,5 +10,7 @@ compileJava.options.encoding = 'UTF-8'
 
 dependencies {
     // Bundled LibGDX 1.9.10 + VisUI jars from the original project.
-    implementation fileTree(dir: 'libs', include: '*.jar')
+    // api (not implementation): the android module compiles against
+    // LibGDX types exposed by core classes.
+    api fileTree(dir: 'libs', include: '*.jar')
 }

@@ -48,32 +48,3 @@ dependencies {
     implementation project(':core')
     implementation fileTree(dir: 'libs', include: '*.jar')
 }
-
-// Temporary CI diagnostics: run javac manually so compiler errors surface
-// as workflow annotations. Remove once the build is green.
-if (System.getenv('CI') == 'true') {
-    tasks.withType(JavaCompile).configureEach { task ->
-        task.doFirst {
-            def cp = (task.classpath.files + (task.options.bootstrapClasspath?.files ?: []))
-                    .join(File.pathSeparator)
-            def dest = task.destinationDirectory.get().asFile
-            dest.mkdirs()
-            def cmd = [System.getProperty('java.home') + '/bin/javac',
-                       '-encoding', 'UTF-8', '-source', '8', '-target', '8',
-                       '-nowarn', '-cp', cp, '-d', dest.absolutePath] +
-                    task.source.files.collect { it.absolutePath }
-            println "::notice::COMPILE sources=" + task.source.files.size() +
-                    " cp=" + cp.replaceAll(/\s+/, ' ')
-            def proc = new ProcessBuilder(cmd).redirectErrorStream(true).start()
-            def out = proc.inputStream.text
-            proc.waitFor()
-            if (proc.exitValue() != 0) {
-                out.readLines().take(30).each { line ->
-                    println "::error::JAVAC " + line.replaceAll(/\s+/, ' ')
-                }
-                throw new GradleException('javac failed, see JAVAC annotations')
-            }
-            println "::notice::COMPILE manual javac OK"
-        }
-    }
-}
