@@ -1,0 +1,21 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+compileJava.options.encoding = 'UTF-8'
+
+application {
+    mainClass = 'com.app.Game'
+}
+
+sourceSets.main.resources.srcDir(new File('../assets'))
+
+dependencies {
+    implementation project(':core')
+    implementation fileTree(dir: 'libs', include: '*.jar')
+}
