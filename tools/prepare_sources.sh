@@ -34,30 +34,33 @@ echo "Sources prepared in $ROOT"
 
 # Workaround: android-actions/setup-android@v3 (next steps) installs the
 # 'tools' SDK package by default, but Google removed it from the SDK
-# repository, so that step fails before Gradle runs. Pre-create a local
-# 'tools' package in the SDK so sdkmanager sees it as already installed.
-# Remove once the workflow pins packages: platform-tools.
-if [ "${CI:-}" = "true" ] && [ -n "${ANDROID_HOME:-}" ]; then
+# repository, so that step fails before Gradle runs. The action uses an
+# existing cmdline-tools/16.0/bin/sdkmanager if present, so install a
+# wrapper there that drops the 'tools' argument and delegates to the real
+# sdkmanager. Remove once the workflow pins packages: platform-tools.
+if [ "${CI:-}" = "true" ]; then
   (
     set +e
-    mkdir -p "$ANDROID_HOME/tools"
-    cat > "$ANDROID_HOME/tools/source.properties" <<'EOF'
-Pkg.UserSrc=false
-Pkg.Revision=26.1.1
-EOF
-    cat > "$ANDROID_HOME/tools/package.xml" <<'EOF'
-<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<ns2:repository xmlns:ns2="http://schemas.android.com/repository/android/common/02" xmlns:ns3="http://schemas.android.com/repository/android/generic/01" xmlns:ns4="http://schemas.android.com/repository/android/sys-img2/01" xmlns:ns5="http://schemas.android.com/sdk/android/repo/addon2/01" xmlns:ns6="http://schemas.android.com/sdk/android/repo/repository2/01">
-  <license id="android-sdk-license" type="text"/>
-  <localPackage path="tools" obsolete="false">
-    <type-details xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="ns6:genericDetailsType"/>
-    <revision><major>26</major><minor>1</minor><micro>1</micro></revision>
-    <display-name>Android SDK Tools</display-name>
-    <uses-license ref="android-sdk-license"/>
-  </localPackage>
-</ns2:repository>
-EOF
-    echo "::notice::STAGE fake tools package created in $ANDROID_HOME"
+    SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+    if [ -n "$SDK_ROOT" ] && [ -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+      mkdir -p "$SDK_ROOT/cmdline-tools/16.0/bin"
+      cat > "$SDK_ROOT/cmdline-tools/16.0/bin/sdkmanager" <<'WRAPPER'
+#!/bin/bash
+# Drop the removed 'tools' package, delegate everything else.
+args=()
+for a in "$@"; do
+  [ "$a" = "tools" ] || args+=("$a")
+done
+if [ ${#args[@]} -eq 0 ]; then
+  echo "sdkmanager wrapper: nothing to install (tools package removed upstream)"
+  exit 0
+fi
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+exec "$SCRIPT_DIR/../../latest/bin/sdkmanager" "${args[@]}"
+WRAPPER
+      chmod +x "$SDK_ROOT/cmdline-tools/16.0/bin/sdkmanager"
+      echo "::notice::STAGE sdkmanager wrapper installed in $SDK_ROOT"
+    fi
   ) || true
 fi
 
